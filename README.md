@@ -48,7 +48,19 @@ A separate, untouched `facebook/sam-vit-base` instance, reported two ways:
 - Augmentation: horizontal/vertical flips + box jitter (training only)
 - Up to 12 epochs; dev Dice checked every epoch, best checkpoint kept, early stopping (patience 3)
 
-### 4. Evaluation
+### 4. Checkpointing (Google Drive)
+The notebook mounts Google Drive and keeps everything slow to recompute in `MyDrive/sam-lora-kvasir/`:
+
+| Path | Contents | Written |
+|---|---|---|
+| `zero_shot.npz` | zero-shot baseline scores | once |
+| `last/state.pt` | full training state: trainable weights, optimizer, LR schedule, grad scaler, RNG states, history | after every epoch (atomic write) |
+| `best/` | PEFT adapter + mask decoder with the best dev Dice | when dev Dice improves |
+| `test_results.npz` | per-image test Dice for all models | at the end |
+
+If Colab disconnects, reconnect and **Run all**: the baseline loads from Drive and training resumes after the last finished epoch, so at most one epoch is lost. Set `FRESH_START = True` to start over.
+
+### 5. Evaluation
 Per-image Dice at original resolution on the 120-image test set: mean, **median**, std, min, number of failures (Dice < 0.5) and a per-image comparison with the stronger zero-shot baseline. The worst cases are visualized.
 
 ## Results
